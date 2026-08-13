@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENEM FlashCards - Plataforma de Revisão Rápida</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --radius-lg: 16px;
+            --radius-md: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 1.5rem 3rem;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-item strong {
+            display: block;
+            font-size: 1.4rem;
+            color: var(--accent);
+        }
+
+        .stat-item span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* CARDS SECTION */
+        .cards-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        .section-top {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-top h2 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-image {
+            position: relative;
+            height: 160px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .card:hover .card-image img {
+            transform: scale(1.05);
+        }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.1) 0%, rgba(30, 41, 59, 0.9) 100%);
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            color: var(--accent);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-content h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 1.25rem;
+            flex-grow: 1;
+        }
+
+        .card-info {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .card-button {
+            display: inline-block;
+            text-align: center;
+            background: var(--primary);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .card-button:hover {
+            background: var(--primary-hover);
+        }
+
+        /* HOW IT WORKS SECTION */
+        .how-section {
+            background: rgba(30, 41, 59, 0.3);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 5rem 1.5rem;
+        }
+
+        .how-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .step {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .step-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: rgba(99, 102, 241, 0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .step h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* MOTIVATION SECTION */
+        .motivation {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 1.5rem;
+        }
+
+        .motivation-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(56, 189, 248, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 3rem 2rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .motivation-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .motivation-box p {
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #090d16;
+            border-top: 1px solid var(--border-color);
+            padding: 4rem 1.5rem 2rem;
+        }
+
+        .footer {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand h2 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 320px;
+        }
+
+        .footer-subjects {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            max-width: 500px;
+            line-height: 1.8;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* MEDIA QUERIES */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .footer-main, .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================
+         HEADER / NAVBAR
+    ========================= -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                🎓 ENEM <span>FlashCards</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#cards">Matérias</a></li>
+                <li><a href="#how">Como Funciona</a></li>
+            </ul>
+
+            <button class="hamburger" onclick="toggleMenu()" aria-label="Abrir Menu">
+                ☰
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#cards" onclick="toggleMenu()">Matérias</a>
+            <a href="#how" onclick="toggleMenu()">Como Funciona</a>
+        </div>
+    </header>
+
+    <!-- =========================
+         HERO SECTION
+    ========================= -->
+    <section class="hero">
+        <div class="hero-badge">
+            ⚡ Revisão Ativa & Repetição Espaçada
+        </div>
+
+        <h1>
+            Sua aprovação no ENEM passa por uma revisão eficiente.
+        </h1>
+
+        <p>
+            Acesse flashcards otimizados por disciplina e domine os conceitos, fórmulas e temas mais cobrados na prova do ENEM.
+        </p>
+
+        <div class="hero-stats">
+            <div class="stat-item">
+                <strong>8</strong>
+                <span>Disciplinas</span>
+            </div>
+            <div class="stat-item">
+                <strong>450+</strong>
+                <span>Flashcards</span>
+            </div>
+            <div class="stat-item">
+                <strong>100%</strong>
+                <span>Gratuito</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================
+         GRID DE CARDS DAS MATÉRIAS
+    ========================= -->
+    <section class="cards-section" id="cards">
+
+        <div class="section-top">
+            <div class="section-label">Conteúdo Gratuito</div>
+            <h2>Escolha uma matéria para revisar</h2>
+        </div>
+
+        <div class="cards-grid">
+
+            <!-- MATEMÁTICA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=85" alt="Matemática" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Matemática</h3>
+                    <p>Geometria, funções, probabilidade, estatística e equações fundamentais para o ENEM.</p>
+                    <div class="card-info">⚡ 100 Flashcards</div>
+                    <a href="https://gamma.app/docs/100-Flashcards-de-Matematica-ENEM-amzrwlm02vajf8u" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Matemática →
+                    </a>
+                </div>
+            </article>
+
+            <!-- PORTUGUÊS -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=85" alt="Português" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Português</h3>
+                    <p>Gramática, interpretação de texto, funções da linguagem e figuras de linguagem.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Portugues-Flash-50-Cards-ENEMpdf-6k6hdluaolyjekb" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Português →
+                    </a>
+                </div>
+            </article>
+
+            <!-- HISTÓRIA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=800&q=85" alt="História" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>História</h3>
+                    <p>História do Brasil, História Geral, Era Vargas, Ditadura e Revoluções da Idade Contemporânea.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Historia-Flash-50-Cards-ENEMpdf-bc8er85qsexh8ms" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar História →
+                    </a>
+                </div>
+            </article>
+
+            <!-- BIOLOGIA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&w=800&q=85" alt="Biologia" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Biologia</h3>
+                    <p>Ecologia, citologia, genética, biotecnologia e fisiologia humana essencial.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Biologia-Flash-50-Cards-ENEMpdf-hh2ijxtjemo725l" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Biologia →
+                    </a>
+                </div>
+            </article>
+
+            <!-- SOCIOLOGIA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=85" alt="Sociologia" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Sociologia</h3>
+                    <p>Clássicos da sociologia, cultura, trabalho, cidadania e movimentos sociais.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Flashcards-Sociologia-ENEMpdf-ujl8zsafdpucxvd" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Sociologia →
+                    </a>
+                </div>
+            </article>
+
+            <!-- FÍSICA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?auto=format&fit=crop&w=800&q=85" alt="Física" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Física</h3>
+                    <p>Mecânica, termodinâmica, óptica, ondas e circuitos elétricos recorrentes no ENEM.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Fisica-Flash-50-Cards-ENEMpdf-601sffe46jbz5hg" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Física →
+                    </a>
+                </div>
+            </article>
+
+            <!-- QUÍMICA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=85" alt="Química" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Química</h3>
+                    <p>Química orgânica, estequiometria, soluções, eletroquímica e termoquímica.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Quimica-Flash-50-Cards-ENEMpdf-0ahi1s1qlxj9ryv" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Química →
+                    </a>
+                </div>
+            </article>
+
+            <!-- FILOSOFIA -->
+            <article class="card">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=85" alt="Filosofia" loading="lazy">
+                    <div class="card-overlay"></div>
+                    <span class="card-tag">ENEM</span>
+                </div>
+                <div class="card-content">
+                    <h3>Filosofia</h3>
+                    <p>Filosofia antiga, contratualistas, ética, empirismo, racionalismo e teoria do conhecimento.</p>
+                    <div class="card-info">⚡ 50 Flashcards</div>
+                    <a href="https://gamma.app/docs/Flashcards-Filosofia-ENEMpdf-luo8djmvxyb0uig" target="_blank" rel="noopener noreferrer" class="card-button">
+                        Revisar Filosofia →
+                    </a>
+                </div>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+         COMO FUNCIONA
+    ========================= -->
+    <section class="how-section" id="how">
+        <div class="how-container">
+            <div class="section-top">
+                <div class="section-label">Metodologia</div>
+                <h2>Como funciona?</h2>
+                <p>Siga estes 3 passos simples para otimizar sua rotina de estudos.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <h3>Escolha a Matéria</h3>
+                    <p>Navegue pelas disciplinas e selecione o tópico que você precisa revisar hoje.</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <h3>Acesse os Flashcards</h3>
+                    <p>Abra os cartões organizados com os pontos mais cobrados na prova do ENEM.</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <h3>Revise no seu Ritmo</h3>
+                    <p>Pratique periodicamente para fixar conceitos e fórmulas a longo prazo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================
+         MOTIVAÇÃO
+    ========================= -->
+    <section class="motivation">
+        <div class="motivation-box">
+            <h2>Sua aprovação começa com a constância diária</h2>
+            <p>
+                Estudar de forma ativa utilizando flashcards garante maior retenção e agilidade na resolução de questões do ENEM. Mantenha o foco!
+            </p>
+        </div>
+    </section>
+
+    <!-- =========================
+         FOOTER
+    ========================= -->
+    <footer>
+        <div class="footer">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <h2>🎓 ENEM FlashCards</h2>
+                    <p>
+                        Sua central de revisão rápida e eficiente para o Exame Nacional do Ensino Médio.
+                    </p>
+                </div>
+
+                <div class="footer-subjects">
+                    Matemática • Português • História • Biologia • Sociologia • Física • Química • Filosofia
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; Flashcard enem  guito. Todos os direitos reservados.</span>
+                <span>Desenvolvido para estudantes focados na aprovação.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================= -->
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+    </script>
+
+</body>
+</html>
